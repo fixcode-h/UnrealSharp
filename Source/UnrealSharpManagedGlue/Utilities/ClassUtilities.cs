@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EpicGames.Core;
 using EpicGames.UHT.Types;
+using EpicGames.UHT.Utils;
 using UnrealSharpManagedGlue.Exporters;
 
 namespace UnrealSharpManagedGlue.Utilities;
@@ -50,7 +51,33 @@ public static class ClassUtilities
 
     public static UhtClass GetInterfaceAlternateClass(this UhtClass thisInterface)
     {
-        return (UhtClass)thisInterface.AlternateObject!;
+        return thisInterface.GetAlternateClass()!;
+    }
+
+    /// <summary>
+    /// The paired interface type: for a UInterface the native IInterface, for a native IInterface the UInterface.
+    /// UE 5.9 removed UhtType.AlternateObject in favour of UhtClass.NativeInterfaceClass / InterfaceClass.
+    /// </summary>
+    public static UhtClass? GetAlternateClass(this UhtClass classObj)
+    {
+#if UE_5_9_OR_LATER
+        try
+        {
+            return classObj.ClassType switch
+            {
+                UhtClassType.Interface => classObj.NativeInterfaceClass,
+                UhtClassType.NativeInterface => classObj.InterfaceClass,
+                _ => null
+            };
+        }
+        catch (UhtException)
+        {
+            // The pair has not been resolved (interface without a native counterpart)
+            return null;
+        }
+#else
+        return classObj.AlternateObject as UhtClass;
+#endif
     }
 
     public static bool HasAnyFlags(this UhtClass classObj, EClassFlags flags)

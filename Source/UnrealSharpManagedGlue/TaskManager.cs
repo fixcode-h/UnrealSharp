@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using EpicGames.UHT.Utils;
@@ -11,7 +12,20 @@ public static class TaskManager
 
 	public static void StartTask(UhtExportTaskDelegate action)
 	{
-		Task? task = GeneratorStatics.Factory.CreateTask(action);
+		// Wrap the action so a failing export task prints its full stack trace:
+		// UHT only reports the exception message ("Internal Compiler Error: ... not implemented"), which says nothing about where it failed
+		Task? task = GeneratorStatics.Factory.CreateTask(factory =>
+		{
+			try
+			{
+				action(factory);
+			}
+			catch (Exception exception)
+			{
+				Console.WriteLine($"[UnrealSharp] Export task failed: {exception}");
+				throw;
+			}
+		});
 		
 		if (task == null)
 		{

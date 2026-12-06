@@ -48,7 +48,9 @@ public class ContainerPropertyTranslator : PropertyTranslator
     public override string GetManagedType(UhtProperty property) => GetWrapperInterface(property);
     public override string GetMarshaller(UhtProperty property) => throw new System.NotImplementedException();
     public override string GetNullValue(UhtProperty property) => "null";
-    public override string ConvertCppDefaultValue(string defaultValue, UhtFunction function, UhtProperty parameter) => throw new System.NotImplementedException();
+    // A container parameter can only default to empty in C++ (UE 5.9 engine headers started using it, e.g. `const TArray<...>& X = {}`).
+    // The copy marshallers write an empty container for null, so null is the matching C# default. TOptional is a struct: its empty value is default.
+    public override string ConvertCppDefaultValue(string defaultValue, UhtFunction function, UhtProperty parameter) => parameter is UhtOptionalProperty ? "default" : GetNullValue(parameter);
 
     public override string ExportMarshallerDelegates(UhtProperty property)
     {

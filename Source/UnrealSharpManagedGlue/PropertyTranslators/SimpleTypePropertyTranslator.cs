@@ -98,6 +98,17 @@ public class SimpleTypePropertyTranslator : PropertyTranslator
 	    }
 
 		string foundCSharpType = translator.GetManagedType(paramProperty);
+
+		// Some defaults do not map one value per reflected field (UE 5.9 headers have struct defaults with more values than
+		// reflected members, e.g. FLinearColor written as a named constant expanded by UHT). Indexing the fields then threw
+		// and aborted the whole bindings export; fall back to the struct's default value instead.
+		int reflectedFieldCount = structProperty.ScriptStruct.Children.Count;
+		if (fieldInitializers.Count > reflectedFieldCount || (structName == "Color" && fieldInitializers.Count < 3))
+		{
+			builder.AppendLine($"{foundCSharpType} {variableName} = default; // C++ default \"{cppDefaultValue}\" does not map to the reflected fields");
+			return;
+		}
+
 		builder.AppendLine($"{foundCSharpType} {variableName} = new {foundCSharpType}");
 		builder.OpenBrace();
 		
