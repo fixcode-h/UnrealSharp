@@ -220,6 +220,15 @@ public class BuildUserGlue : BuildCommand
             CsprojDocument.Load(Project.FullName);
             CsprojDocument.EnsureProjectRoot();
 
+            // Projects that list their glue references by hand opt out: the load order also holds
+            // editor-only and machine-local plugins, which must not end up in a versioned .csproj.
+            XmlNode? AutoReferences = CsprojDocument.SelectSingleNode("//PropertyGroup/UnrealSharpAutoReferences");
+            if (AutoReferences != null && AutoReferences.InnerText.Trim().Equals("false", StringComparison.OrdinalIgnoreCase))
+            {
+                LoggerUtilities.LogUnrealSharpInfo($"Skipping automatic references for {Project.Name} (UnrealSharpAutoReferences=false).");
+                continue;
+            }
+
             XmlElement ItemGroup = CsProjectUtilities.GetOrCreateItemGroup(CsprojDocument);
             CsProjectUtilities.AddProjectReferences(CsprojDocument, ItemGroup, ProjectDirectory.FullName, Dependencies);
 

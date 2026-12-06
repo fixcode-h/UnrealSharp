@@ -28,6 +28,7 @@ UnrealSharp 是 UE5 的 C#（.NET 10）插件：从 C++ 反射生成 C# 绑定�
 | `ENetMode` 变成反射枚举 | `World` 扩展用 `global::UnrealSharp.ENetMode` | `Managed/.../Extensions/Engine/World.cs` |
 | `UE_LOGFMT` 编译期检查占位符 | `%s` 改 `{0}` | `Bind_UCoreUObject.cpp` |
 | 导出任务失败只报一句「not implemented」 | 任务里捕获异常打印完整调用栈 | `TaskManager.cs` |
+| 每次编译都把加载顺序里所有模块（含编辑器模块、机器本地插件）写进用户 `.csproj` | 工程里设 `<UnrealSharpAutoReferences>false</UnrealSharpAutoReferences>` 就跳过，引用手写 | `Build/Scripts/BuildCommands/BuildUserGlue.cs` |
 
 ## 验证
 
