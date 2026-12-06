@@ -448,6 +448,12 @@ public class MapMarshaller<TKey, TValue> where TKey : notnull
         TMap<TKey, TValue> wrapper = MakeWrapper(nativeBuffer);
 
         wrapper.Clear();
+        if (value == null)
+        {
+            // null = empty (default value of an optional map parameter)
+            return;
+        }
+
         foreach (KeyValuePair<TKey, TValue> pair in value)
         {
             wrapper.Add(pair.Key, pair.Value);
